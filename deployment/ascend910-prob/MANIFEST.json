@@ -100,7 +100,7 @@
     "attention_kernel_unchanged": false,
     "baseline_kernel_retained": true,
     "weight_release_restore_default": "restore disabled; decode-before-VAE release retained",
-    "source_notes": "docs/optimizations/attention-kernel-20261205/README.md"
+    "source_notes": "https://github.com/graden11/-/blob/f0530b34376acf07e99072d1f8243f0acc52330e/docs/optimizations/attention-kernel-20261205/README.md"
   },
   "previous_release_tag": "h3-prob-v0.4-conversion-layout",
   "native_attention_integration": {
@@ -111,17 +111,17 @@
     "startup_warmup_implemented": false,
     "continuous_request_weight_reload": false,
     "fresh_container_full_generation_for_packaged_code": false,
-    "historical_model_evidence": "docs/optimizations/native-attention-20261203/results/full8-result.json",
-    "packaging_evidence": "docs/optimizations/native-attention-20261203/results/packaging-20261203/summary.json",
+    "historical_model_evidence": "https://github.com/graden11/-/blob/f0530b34376acf07e99072d1f8243f0acc52330e/docs/optimizations/native-attention-20261203/results/full8-result.json",
+    "packaging_evidence": "https://github.com/graden11/-/blob/f0530b34376acf07e99072d1f8243f0acc52330e/docs/optimizations/native-attention-20261203/results/packaging-20261203/summary.json",
     "kernel_scope": "QK, prefix mask, online FP32 Softmax statistics and PV; input/output preparation separate",
-    "reports": "docs/optimizations/native-attention-20261203/README.md"
+    "reports": "https://github.com/graden11/-/blob/f0530b34376acf07e99072d1f8243f0acc52330e/docs/optimizations/native-attention-20261203/README.md"
   },
-  "reports_root": "docs/optimizations/attention-kernel-20261205/",
+  "reports_root": "https://github.com/graden11/-/blob/f0530b34376acf07e99072d1f8243f0acc52330e/docs/optimizations/attention-kernel-20261205/",
   "attention_v05_integration": {
     "variant": "postmax_vector_broadcast",
     "builder_revision": "20eb7482c6",
     "linear_input_core_and_batch_flags_in_full_runs": true,
-    "packaging_checks": "docs/optimizations/attention-kernel-20261205/results/packaging-validation.json",
+    "packaging_checks": "https://github.com/graden11/-/blob/f0530b34376acf07e99072d1f8243f0acc52330e/docs/optimizations/attention-kernel-20261205/results/packaging-validation.json",
     "startup_warmup_implemented": false,
     "fresh_container_full_generation": false
   },
@@ -134,6 +134,10 @@
     "source_tag": "h3-prob-v0.5-attention-kernel",
     "contribution_branch": "h3-prob-v05-deployment-20261206",
     "runtime_byte_identical_to_source": true,
-    "readme_acquisition_and_recommended_flow_adapted": true
+    "readme_acquisition_and_recommended_flow_adapted": true,
+    "historical_evidence_policy": "Fixed source-commit links; duplicate reports and JSON archives excluded.",
+    "validation_summary": "docs/VALIDATION.md",
+    "version_summary": "docs/VERSION_HISTORY.md",
+    "deployment_and_test_files_preserved": true
   }
 }

@@ -1,6 +1,6 @@
 # MiniMax-H3：Ascend910ProB 部署、适配与使用说明
 
-**当前版本：v0.5，融合 Attention 内核优化及累积转换优化已接入根 `compat/`，新增路径默认关闭。** 显式执行 `scripts/start-v05-single.sh` 启用四项 Attention 改进、v0.4 转换/布局/外围融合，以及 Linear 输入展开和检查标志批量归约。原安装流程、历史标签和运行时回退保留。[版本演进](docs/VERSION_HISTORY.md) · [v0.5 说明与验收](docs/optimizations/attention-kernel-20261205/README.md) · [新请求及缓存完整对照](docs/optimizations/attention-kernel-20261205/REQUEST_CACHE_MATRIX_20261206.md) · [v0.4 转换与布局](docs/optimizations/conversion-layout-20261204/README.md) · [v0.3 融合 Attention](docs/optimizations/native-attention-20261203/README.md)。
+**当前版本：v0.5，融合 Attention 内核优化及累积转换优化已接入根 `compat/`，新增路径默认关闭。** 显式执行 `scripts/start-v05-single.sh` 启用四项 Attention 改进、v0.4 转换/布局/外围融合，以及 Linear 输入展开和检查标志批量归约。原安装流程、历史标签和运行时回退保留。[版本演进](docs/VERSION_HISTORY.md) · [v0.5 说明与验收](https://github.com/graden11/-/blob/f0530b34376acf07e99072d1f8243f0acc52330e/docs/optimizations/attention-kernel-20261205/README.md) · [新请求及缓存完整对照](https://github.com/graden11/-/blob/f0530b34376acf07e99072d1f8243f0acc52330e/docs/optimizations/attention-kernel-20261205/REQUEST_CACHE_MATRIX_20261206.md) · [v0.4 转换与布局](https://github.com/graden11/-/blob/f0530b34376acf07e99072d1f8243f0acc52330e/docs/optimizations/conversion-layout-20261204/README.md) · [v0.3 融合 Attention](https://github.com/graden11/-/blob/f0530b34376acf07e99072d1f8243f0acc52330e/docs/optimizations/native-attention-20261203/README.md)。
 
 同一最终版本的768P、8卡、8步实测：已有对应磁盘缓存的木船、狐狸和火车请求分别约 **15分30秒、16分07秒、15分50秒**；陌生45-token火车请求首次 **21分04秒**。这些是服务端单次请求、不含约6分钟启动的实测记录，不是任意提示词的固定耗时承诺。每条请求重新启动服务，保留磁盘缓存；新规格首次准备尚未消除，解码前权重卸载仍保留。
 
@@ -110,11 +110,7 @@
 │   └── sitecustomize.py
 ├── docs/
 │   ├── VERSION_HISTORY.md
-│   └── optimizations/
-│       ├── bf16-direct-store-20261202/
-│       ├── native-attention-20261203/
-│       ├── conversion-layout-20261204/
-│       └── attention-kernel-20261205/
+│   └── VALIDATION.md
 ├── optimizations-768p/
 │   ├── prob_stage_release.py
 │   ├── sitecustomize.py
@@ -275,7 +271,7 @@
 
 `tests/`提供包内数值、路由、异步生命周期、转换、检查标志和八rank/HCCL验证。它们是独立命令行检查，未接入目标仓库的通用pytest流水线。本次完整框架测试集未运行。源码校验、依赖检查和推理验收的区别见第8节。
 
-`docs/optimizations/`只保存说明和结果，运行时代码只维护在部署包的`compat/`；旧实验源码快照通过来源仓库的历史标签获取。`runtime/`为首次使用时生成的内核和扩展缓存，不进入Git或校验包。
+`docs/`仅保留版本说明和[验证摘要/回归命令](docs/VALIDATION.md)。详细历史报告、逐卡JSON及各轮实验记录通过来源仓库的固定提交链接访问，本PR不重复归档。运行时代码维护在部署包的`compat/`；`runtime/`为首次使用时生成的缓存，不进入Git或校验包。
 
 ## 4. 适配原理与功能开关
 
@@ -507,7 +503,7 @@ sha256sum -c SHA256SUMS
 合并前目标分支尚无此包。保存实际提交号，避免后续分支更新导致版本来源不明确。
 `cp -a` 只复制部署包，没有安装贡献分支根目录的Omni源码。
 本包的运行文件与 `graden11/-@f0530b34376acf07e99072d1f8243f0acc52330e` 逐字节一致，
-本PR只调整部署README、分发来源元数据及相应校验清单。该部署包的历史版本标签位于
+本PR精简了重复的历史报告及JSON归档，只保留完整部署、必要回归和文档；运行与测试源码不变，分发来源元数据及校验清单同步更新。该部署包的历史版本标签位于
 [来源仓库](https://github.com/graden11/-/tags)，不要求本目标仓库具有相同标签或Release附件。
 
 ### 5.7 容器内：创建独立虚拟环境
@@ -807,6 +803,8 @@ python scripts/benchmark_baseline_tp8.py \
 
 ### 8.1 当前v0.5 内核优化、完整请求与缓存对照
 
+本地[验证摘要与回归命令](docs/VALIDATION.md)保留测试条件和验证边界；详细数据链接到固定源码提交，不依赖来源仓库后续main内容。
+
 本版本在 v0.4 上增加四项 Attention 改进：精确位重排行 max、检查常量复用与冗余重置消除、精确半字广播、八行向量广播。Q/K tile32/128、FP32数学及求和顺序、范围/有限值检查、原舍入边界和 BF16 输出保留。Linear 输入展开及检查标志批量归约在本阶段完成累积完整生成验收。没有接入诊断用无检查、max重放、完整Norm归约原型或权重自动恢复。
 
 最新完整启动流程见第6.2节。自定义启动先 `source env.sh`，再执行 `source scripts/enable-v05.sh`，并配置CPU放置及解码前卸载。
@@ -833,7 +831,7 @@ python scripts/benchmark_baseline_tp8.py \
 
 新火车规格首次共享构建一次自研核25.017秒，其余卡等待后复用；复测未构建自研核。文本及去噪首步贡献主要差额，稳定步骤仍约86～88秒。CANN CompileOp包含缓存查找、准备和可能的编译且可重叠，不能把整单少314.539秒全部称为纯编译。已有磁盘缓存也不等于同worker预热。
 
-模型内 TP8 增量 A/B 及单卡测量范围另见[v0.5报告](docs/optimizations/attention-kernel-20261205/README.md)。打包后核心builder与实测源码逐字节一致，补做包内精度/异常/回退和八rank检查；完整请求记录来自原实验部署，不代表新容器或调整包内导入后重新跑过完整模型。
+模型内 TP8 增量 A/B 及单卡测量范围另见[v0.5报告](https://github.com/graden11/-/blob/f0530b34376acf07e99072d1f8243f0acc52330e/docs/optimizations/attention-kernel-20261205/README.md)。打包后核心builder与实测源码逐字节一致，补做包内精度/异常/回退和八rank检查；完整请求记录来自原实验部署，不代表新容器或调整包内导入后重新跑过完整模型。
 
 显存峰值仍高：API allocator29786MiB，HBM采样约32.65GB；上述每条当前请求rank0均有一次20MiB分配失败后回收重试，最终成功。卸载策略保留。首次规格准备、连续请求生命周期及已知文本归约波动尚未解决；媒体完整校验不代表全量数值或视觉等价。
 
@@ -900,13 +898,13 @@ python scripts/benchmark_baseline_tp8.py \
 
 ### 8.6 v0.2 BF16写回部署接入
 
-2026-12-03把之前只作为资料发布的BF16写回接入根兼容层，并用待发布runtime复测10类Attention对照、9类异常输入、48次stream/生命周期及八rank/HCCL。验证入口与结果见[BF16接入说明](docs/optimizations/bf16-direct-store-20261202/README.md)。
+2026-12-03把之前只作为资料发布的BF16写回接入根兼容层，并用待发布runtime复测10类Attention对照、9类异常输入、48次stream/生命周期及八rank/HCCL。验证入口与结果见[BF16接入说明](https://github.com/graden11/-/blob/f0530b34376acf07e99072d1f8243f0acc52330e/docs/optimizations/bf16-direct-store-20261202/README.md)。
 
 历史远端实验overlay曾完整生成124帧768P八步音视频，但本次部署接入没有新建干净容器或重跑完整版；不把两种集成方式混作同一验收。`MANIFEST.json`记录本版本文件身份，根`SHA256SUMS`覆盖当前可分发文件。原标签与历史报告保留各自版本和测量口径。
 
 ### 8.7 v0.3融合Attention部署接入
 
-独立编写的C100融合以32行Query、128个Key为tile，在片上执行QK、前缀mask、在线FP32 Softmax及PV累积。输入准备和最终BF16直接写回仍在融合内核外；不包含QKV/输出投影、通信、MLP或VAE。适用范围、开关、原实验和本次包内复测见[融合Attention说明](docs/optimizations/native-attention-20261203/README.md)。
+独立编写的C100融合以32行Query、128个Key为tile，在片上执行QK、前缀mask、在线FP32 Softmax及PV累积。输入准备和最终BF16直接写回仍在融合内核外；不包含QKV/输出投影、通信、MLP或VAE。适用范围、开关、原实验和本次包内复测见[融合Attention说明](https://github.com/graden11/-/blob/f0530b34376acf07e99072d1f8243f0acc52330e/docs/optimizations/native-attention-20261203/README.md)。
 
 ```bash
 H3_PROB_NATIVE_ATTN=1 H3_PROB_ATTN_DIRECT_STORE=1 \
