@@ -124,7 +124,7 @@ curl --fail http://127.0.0.1:18089/v1/videos \
 | `H3_PROB_CANN_CACHE_DIR` / `ASCEND_CACHE_PATH` | 控制CANN/Ascend缓存目录；正常使用保留 |
 | `H3_PROB_VENV_PATH` / `MODEL_DIR` | 覆盖环境与模型路径 |
 
-`runtime_adapters/` 存放权重驻留及阶段卸载适配；目录名称不限定请求分辨率。当前入口通过其中的 `residency-site/` 加载 `prob_residency.py`。
+`runtime_adapters/` 存放当前权重驻留适配，名称不限定请求分辨率。默认入口通过其中的 `residency-site/` 加载 `prob_residency.py`；基础版旧卸载和诊断入口保留在原 `optimizations-768p/` 目录。
 
 策略在工作进程安装时固定，`full` 不表示运行中自动 OOM 回退。执行或搬运失败后工作进程拒绝复用，应记录错误并重启。数值 finite/范围保护默认保留；不要通过关闭检查处理错误。旧基础卸载入口原样保留，单请求使用限制继续适用于它。
 
