@@ -68,7 +68,7 @@ bash "$1" --port 18090
         full_data = json.loads(full.stdout)
         assert full_data['environment']['H3_PROB_STAGE_POLICY'] == 'full'
         assert full_data['environment']['H3_PROB_T2VA_IDLE_DIAGNOSTICS_DIR'] == str(root / 'full/placement')
-        assert full_data['environment']['PYTHONPATH'].split(':')[0] == str(PROJECT / 'optimizations-768p/residency-site')
+        assert full_data['environment']['PYTHONPATH'].split(':')[0] == str(PROJECT / 'runtime_adapters/residency-site')
         env['H3_RUN_DIR'] = str(root / 'invalid')
         env['H3_PROB_STAGE_POLICY'] = 'bad'
         invalid = subprocess.run(['bash', '-c', script, 'check', str(PROJECT / 'scripts/start-v061-sequential.sh')],
@@ -84,7 +84,7 @@ path=TARGET
 exec(compile(Path(path).read_bytes(),path,'exec'),{'__file__':path,'__name__':'__main__'})
 assert 'torch' not in sys.modules and 'torch_npu' not in sys.modules
 print('helper-skipped')
-'''.replace('TARGET', repr(str(PROJECT / 'optimizations-768p/residency-site/sitecustomize.py')))
+'''.replace('TARGET', repr(str(PROJECT / 'runtime_adapters/residency-site/sitecustomize.py')))
         skipped = subprocess.run([sys.executable, '-S', '-c', helper], env=helper_env, capture_output=True, text=True, check=True)
         assert 'helper-skipped' in skipped.stdout
         records = list((root / 'helper').glob('*.json'))

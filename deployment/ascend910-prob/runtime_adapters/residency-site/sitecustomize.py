@@ -11,6 +11,6 @@ if spec is None or spec.loader is None:
 base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 if not getattr(base, 'skip_service', False):
-    sys.path.insert(0, str(project / 'optimizations-768p'))
+    sys.path.insert(0, str(project / 'runtime_adapters'))
     from prob_residency import install
     install()

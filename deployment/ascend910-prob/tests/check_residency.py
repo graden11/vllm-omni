@@ -17,7 +17,7 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=False)
     os.environ['H3_PROB_STAGE_RELEASE_DIR'] = str(args.output_dir / 'events')
     os.environ['H3_PROB_FINAL_NORM_CHUNK_ROWS'] = '0'
-    path = Path(__file__).resolve().parents[1] / 'optimizations-768p/prob_residency.py'
+    path = Path(__file__).resolve().parents[1] / 'runtime_adapters/prob_residency.py'
     spec = importlib.util.spec_from_file_location('residency_test', path)
     adapter = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(adapter)
