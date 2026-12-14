@@ -49,6 +49,8 @@ bash "$1" --port 18090
                     'H3_PROB_MODULATION_FUSION': 'all', 'H3_PROB_STAGE_POLICY': 'text',
                     'ASCEND_GLOBAL_LOG_LEVEL': '3'}
         assert all(values[k] == v for k, v in expected.items())
+        assert values['H3_PROB_T2VA_IDLE_CPU'] == '1'
+        assert values.get('H3_PROB_T2VA_IDLE_DIAGNOSTICS_DIR') == str(root / 'request/placement')
         for prefix in ['ATTN', 'QKV', 'MLP_UP', 'MLP_DOWN', 'ATTN_OUT']:
             assert values[f'H3_PROB_{prefix}_FP16'] == values[f'H3_PROB_{prefix}_FP16_CHECK'] == '1'
         assert not any(k in values for k in ['H3_PROB_DENOISE_TIMING_DIR', 'H3_PROB_NATIVE_VALIDATE', 'H3_PROB_MLP_UP_REFERENCE_DIR',
@@ -60,10 +62,12 @@ bash "$1" --port 18090
         assert retry.returncode != 0
         env['H3_RUN_DIR'] = str(root / 'full')
         env['H3_PROB_STAGE_POLICY'] = 'full'
+        env['H3_PROB_T2VA_IDLE_DIAGNOSTICS_DIR'] = '/stale-placement-dir'
         full = subprocess.run(['bash', '-c', script, 'check', str(PROJECT / 'scripts/start-v061-sequential.sh')],
                               env=env, capture_output=True, text=True, check=True)
         full_data = json.loads(full.stdout)
         assert full_data['environment']['H3_PROB_STAGE_POLICY'] == 'full'
+        assert full_data['environment']['H3_PROB_T2VA_IDLE_DIAGNOSTICS_DIR'] == str(root / 'full/placement')
         assert full_data['environment']['PYTHONPATH'].split(':')[0] == str(PROJECT / 'optimizations-768p/residency-site')
         env['H3_RUN_DIR'] = str(root / 'invalid')
         env['H3_PROB_STAGE_POLICY'] = 'bad'
@@ -89,6 +93,7 @@ print('helper-skipped')
                   'diagnostics_cleared': True, 'existing_run_dir_rejected': True,
                   'residency_helper_imports_no_torch': True,
                   'full_policy_and_invalid_policy_checked': True, 'model_executed': False,
+                  'idle_cpu_placement_directory_checked': True,
                   'environment_activation_stubbed': True}
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, indent=2) + '\n')

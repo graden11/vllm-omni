@@ -33,6 +33,7 @@ export H3_PROB_RUNTIME_MOVEMENT=1
 export H3_PROB_RUNTIME_CAST=1
 export H3_PROB_RUNTIME_ROPE=1
 export H3_PROB_T2VA_IDLE_CPU=1
+export H3_PROB_T2VA_IDLE_DIAGNOSTICS_DIR="$H3_RUN_DIR/placement"
 # Read once by the worker adapter; no per-request policy files.
 export H3_PROB_STAGE_POLICY="${H3_PROB_STAGE_POLICY:-text}"
 case "$H3_PROB_STAGE_POLICY" in

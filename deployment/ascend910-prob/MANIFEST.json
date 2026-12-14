@@ -107,7 +107,7 @@
     "optimizations-768p/start-stage-release.sh": "9b0d463ccfa784bffe57d882c436cf126db3145b2fbbcc9cd6702131bf177fdd",
     "scripts/benchmark_baseline_tp8.py": "2ab817db9b110d2d7d2e6737fb5ce4fbee86ed4183307630dc5d5db6ff0032e0",
     "scripts/smoke_request.py": "351e2314701dd2a6c14a7ec52bc8b2e0ab30ba06a8f98cb8ce30920b640290a4",
-    "scripts/start-v061-sequential.sh": "dac76d518fe2c5fdf040988e87215c28ba8a7a0531e5b0942a6727a1c9dddeb0"
+    "scripts/start-v061-sequential.sh": "3b9f3bda09dfd445fc36be286aceed55d73ef71f5e95598b83cfecc1e86ffc51"
   },
   "historical_success_job": "video_gen_afaa94c7f4d54c71aecea9fb67de41b3",
   "runtime_modified_during_repository_slimming": false,
